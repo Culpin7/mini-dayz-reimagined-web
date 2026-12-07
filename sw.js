@@ -329,13 +329,14 @@ async function RunUpdateCheck(isFirst)
 
 self.addEventListener("install", event =>
 {
-	// On install kick off an update check to cache files on first use.
-	// If it fails we can still complete the install event and leave the SW running, we'll just
-	// retry on the next navigate.
-	event.waitUntil(
-		UpdateCheck(true)		// first update
-		.catch(() => null)
-	);
+	self.skipWaiting();
+	// Kick off offline caching without blocking SW activation so script updates apply immediately.
+	UpdateCheck(true).catch(() => null);
+});
+
+self.addEventListener("activate", event =>
+{
+	event.waitUntil(self.clients.claim());
 });
 
 async function GetCacheNameToUse(availableCacheNames, doUpdateCheck)
@@ -413,8 +414,18 @@ self.addEventListener("fetch", event =>
 	 *  events are triggered. By returning we allow the default action to
 	 *  occur instead. Currently all cross-origin requests fall back to default.
 	 */
-	if (new URL(event.request.url).origin !== location.origin)
+	const reqUrl = new URL(event.request.url);
+	if (reqUrl.origin !== location.origin)
 		return;
+
+	// Always load mdz_p2p.js network-first so proxy/registry updates apply immediately
+	if (reqUrl.pathname.endsWith("/mdz_p2p.js"))
+	{
+		event.respondWith(
+			fetch(event.request, { cache: "no-cache" }).catch(() => HandleFetch(event, false))
+		);
+		return;
+	}
 		
 	// Check for an update on navigate requests
 	const doUpdateCheck = (event.request.mode === "navigate");
