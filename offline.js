@@ -1,5 +1,5 @@
 {
-  "version": "2.3.8-a2b5a7beb538342c",
+  "version": "2.3.8-a2b5a7beb538342d",
   "fileList": [
     "bunker_json",
     "c2runtime.js",

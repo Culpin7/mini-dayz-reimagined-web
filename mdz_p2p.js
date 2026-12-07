@@ -18,7 +18,8 @@
 (function () {
     "use strict";
     var VERSION = "np1", PREFIX = "mdz-room-";
-    var REGISTRY_URL = "https://mdzreimagined-rooms.civertzero.workers.dev";   // the user's registry Worker (server/registry/worker-d1.js, deployed 2026-10-24)
+    var REGISTRY_URL = "https://mdz-https-proxy-semh.onrender.com";   // HTTPS/WSS bridge -> mdzreimagined-rooms.civertzero.workers.dev
+    try { if (window.fetch) fetch(REGISTRY_URL + "/health", { cache: "no-store" }).catch(function () { }); } catch (e) { }
     var SIGNAL_URL = "wss://0.peerjs.com:443/peerjs", SIGNAL_KEY = "peerjs";
     var STUN = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
     var CHUNK = 16000, HEARTBEAT_MS = 5000, DIAL_MS = 20000, LIST_MS = 30000;
